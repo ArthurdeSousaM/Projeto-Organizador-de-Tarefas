@@ -1,0 +1,18 @@
+@if (IsVisible)
+{
+    <div class="modal-overlay">
+        <div class="modal-box">
+            <p style="margin-top: 0; font-size: 1.1rem; margin-bottom: 2rem;">@Message</p>
+            <div class="actions" style="justify-content: flex-end;">
+                <button class="btn btn-ghost" @onclick="OnCancel">Cancelar</button>
+                <button class="btn btn-danger" @onclick="OnConfirm">Confirmar</button>
+            </div>
+        </div>
+    </div>
+}
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public string Message { get; set; } = string.Empty;
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+}

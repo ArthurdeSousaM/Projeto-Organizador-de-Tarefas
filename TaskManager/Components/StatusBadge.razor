@@ -1,0 +1,17 @@
+@using TaskManager.Models
+
+<span class="badge badge-status-@Status.ToString().ToLower()">
+    @GetText()
+</span>
+
+@code {
+    [Parameter] public TaskManager.Models.TaskStatus Status { get; set; }
+
+    private string GetText() => Status switch
+    {
+        TaskManager.Models.TaskStatus.Todo => "A Fazer",
+        TaskManager.Models.TaskStatus.InProgress => "Em Progresso",
+        TaskManager.Models.TaskStatus.Done => "Concluída",
+        _ => Status.ToString()
+    };
+}

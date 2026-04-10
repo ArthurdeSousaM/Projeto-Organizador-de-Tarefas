@@ -1,0 +1,171 @@
+@page "/projeto/{Id:guid}"
+@inject ProjectService ProjectService
+@inject NavigationManager NavigationManager
+
+@if (project == null)
+{
+    <p>Carregando...</p>
+}
+else
+{
+    <PageTitle>Projeto: @project.Name</PageTitle>
+    
+    <button class="btn btn-ghost" style="margin-bottom: 2rem;" @onclick='() => NavigationManager.NavigateTo("/")'>← Voltar</button>
+
+    <div style="border-left-color: @project.Color; border-left-width: 6px; border-left-style: solid; padding-left: 1.5rem; margin-bottom: 2rem;">
+        <h1 style="margin-top: 0; margin-bottom: 0.5rem;">@project.Name</h1>
+        @if (!string.IsNullOrWhiteSpace(project.Description))
+        {
+            <p style="color: var(--color-text-muted); margin-bottom: 0.5rem;">@project.Description</p>
+        }
+        @if (project.DueDate.HasValue)
+        {
+            <p style="margin: 0; font-size: 0.875rem; color: var(--color-text-muted);" class="@(project.DueDate.Value.Date < DateTime.Now.Date ? "overdue" : "")">
+                Prazo: @project.DueDate.Value.ToString("dd/MM/yyyy")
+            </p>
+        }
+        <div style="margin-top: 1rem; opacity: 0.8; font-size: 0.875rem;">
+            Progresso: @Math.Round(ProgressPercentage, 2).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%
+        </div>
+    </div>
+
+    <div>
+        <div class="dashboard-header" style="margin-bottom: 1.5rem;">
+            <h2>Tarefas</h2>
+            <button class="btn btn-primary" @onclick="OpenNewTaskModal">Nova Tarefa</button>
+        </div>
+        
+        @if (!project.Tasks.Any())
+        {
+            <div class="empty-state">
+                <p>Nenhuma tarefa ainda. Crie a primeira!</p>
+            </div>
+        }
+        else
+        {
+            <div class="grid-tasks">
+                @foreach (var task in SortedTasks)
+                {
+                    <TaskCard Task="task" 
+                              OnToggleDone="() => ToggleTaskDone(task.Id)"
+                              OnEdit="() => OpenEditTaskModal(task)"
+                              OnDelete="() => RequestDeleteTask(task)" />
+                }
+            </div>
+        }
+    </div>
+}
+
+@if (showTaskModal)
+{
+    <TaskForm Task="taskToEdit" OnSave="SaveTask" OnCancel="() => showTaskModal = false" />
+}
+
+<ConfirmDialog IsVisible="showDeleteModal" 
+               Message='@($"Tem certeza que deseja deletar a tarefa \"{taskToDelete?.Title}\"?")'
+               OnConfirm="ConfirmDeleteTask" 
+               OnCancel="() => showDeleteModal = false" />
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private Project? project;
+    private bool showTaskModal = false;
+    private TaskItem? taskToEdit = null;
+    
+    private bool showDeleteModal = false;
+    private TaskItem? taskToDelete = null;
+
+    private double ProgressPercentage
+    {
+        get
+        {
+            if (project == null || !project.Tasks.Any()) return 0;
+            var done = project.Tasks.Count(t => t.Status == TaskManager.Models.TaskStatus.Done);
+            return (double)done / project.Tasks.Count * 100.0;
+        }
+    }
+
+    private IEnumerable<TaskItem> SortedTasks
+    {
+        get
+        {
+            if (project == null) return Enumerable.Empty<TaskItem>();
+            return project.Tasks
+                .OrderByDescending(t => t.Priority)
+                .ThenBy(t => t.DueDate ?? DateTime.MaxValue)
+                .ToList();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProject();
+    }
+
+    private async Task LoadProject()
+    {
+        project = await ProjectService.GetProjectByIdAsync(Id);
+        if (project == null)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    private void OpenNewTaskModal()
+    {
+        taskToEdit = null;
+        showTaskModal = true;
+    }
+
+    private void OpenEditTaskModal(TaskItem task)
+    {
+        taskToEdit = task;
+        showTaskModal = true;
+    }
+
+    private async Task SaveTask(TaskItem t)
+    {
+        if (project != null)
+        {
+            if (taskToEdit == null)
+            {
+                t.ProjectId = project.Id;
+                await ProjectService.AddTaskAsync(project.Id, t);
+            }
+            else
+            {
+                await ProjectService.UpdateTaskAsync(project.Id, t);
+            }
+            showTaskModal = false;
+            taskToEdit = null;
+            await LoadProject();
+        }
+    }
+
+    private async Task ToggleTaskDone(Guid taskId)
+    {
+        if (project != null)
+        {
+            await ProjectService.ToggleTaskDoneAsync(project.Id, taskId);
+            await LoadProject();
+        }
+    }
+
+    private void RequestDeleteTask(TaskItem task)
+    {
+        taskToDelete = task;
+        showDeleteModal = true;
+    }
+
+    private async Task ConfirmDeleteTask()
+    {
+        if (project != null && taskToDelete != null)
+        {
+            await ProjectService.DeleteTaskAsync(project.Id, taskToDelete.Id);
+            showDeleteModal = false;
+            taskToDelete = null;
+            await LoadProject();
+        }
+    }
+}

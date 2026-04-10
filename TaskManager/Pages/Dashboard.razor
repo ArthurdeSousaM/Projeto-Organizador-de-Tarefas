@@ -1,0 +1,75 @@
+@page "/"
+@inject ProjectService ProjectService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Dashboard</PageTitle>
+
+<div class="dashboard-header">
+    <h1>Projetos</h1>
+    <button class="btn btn-primary" @onclick='() => NavigationManager.NavigateTo("/projeto/novo")'>Novo Projeto</button>
+</div>
+
+@if (projects == null)
+{
+    <p>Carregando...</p>
+}
+else if (!projects.Any())
+{
+    <div class="empty-state">
+        <p>Nenhum projeto ainda. Crie o primeiro!</p>
+    </div>
+}
+else
+{
+    <div class="grid-projects">
+        @foreach (var project in projects)
+        {
+            <ProjectCard Project="project" 
+                         OnEdit="() => EditProject(project.Id)"
+                         OnDelete="() => RequestDelete(project)" />
+        }
+    </div>
+}
+
+<ConfirmDialog IsVisible="showDeleteModal" 
+               Message='@($"Tem certeza que deseja deletar o projeto \"{projectToDelete?.Name}\"?")'
+               OnConfirm="ConfirmDelete" 
+               OnCancel="() => showDeleteModal = false" />
+
+@code {
+    private List<Project>? projects;
+    private bool showDeleteModal;
+    private Project? projectToDelete;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProjects();
+    }
+
+    private async Task LoadProjects()
+    {
+        projects = await ProjectService.GetProjectsAsync();
+    }
+
+    private void EditProject(Guid id)
+    {
+        NavigationManager.NavigateTo($"/projeto/{id}/editar");
+    }
+
+    private void RequestDelete(Project project)
+    {
+        projectToDelete = project;
+        showDeleteModal = true;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (projectToDelete != null)
+        {
+            await ProjectService.DeleteProjectAsync(projectToDelete.Id);
+            await LoadProjects();
+        }
+        showDeleteModal = false;
+        projectToDelete = null;
+    }
+}

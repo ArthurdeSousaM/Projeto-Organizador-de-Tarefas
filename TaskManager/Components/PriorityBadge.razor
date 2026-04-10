@@ -1,0 +1,17 @@
+@using TaskManager.Models
+
+<span class="badge badge-priority-@Priority.ToString().ToLower()">
+    @GetText()
+</span>
+
+@code {
+    [Parameter] public Priority Priority { get; set; }
+
+    private string GetText() => Priority switch
+    {
+        Priority.High => "Alta",
+        Priority.Medium => "Média",
+        Priority.Low => "Baixa",
+        _ => Priority.ToString()
+    };
+}

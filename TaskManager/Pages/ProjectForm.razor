@@ -1,0 +1,86 @@
+@page "/projeto/novo"
+@page "/projeto/{Id:guid}/editar"
+@inject ProjectService ProjectService
+@inject NavigationManager NavigationManager
+
+<PageTitle>@(Id == null ? "Novo Projeto" : "Editar Projeto")</PageTitle>
+
+<h1 style="margin-bottom: 2rem;">@(Id == null ? "Novo Projeto" : "Editar Projeto")</h1>
+
+<div class="card" style="padding: 2rem; max-width: 600px;">
+    <form @onsubmit="SaveProject">
+        <div class="form-group">
+            <label>Nome</label>
+            <input type="text" @bind="project.Name" required minlength="1" />
+        </div>
+
+        <div class="form-group">
+            <label>Descrição</label>
+            <textarea @bind="project.Description" rows="4"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Cor</label>
+            <input type="color" @bind="project.Color" style="height: 50px; padding: 5px; cursor: pointer;" />
+        </div>
+
+        <div class="form-group">
+            <label>Prazo</label>
+            <input type="date" @bind="project.DueDate" />
+        </div>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <p style="color: var(--color-danger); font-size: 0.875rem;">@errorMessage</p>
+        }
+
+        <div class="actions" style="margin-top: 2rem;">
+            <button type="button" class="btn btn-ghost" @onclick='() => NavigationManager.NavigateTo("/")'>Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+    </form>
+</div>
+
+@code {
+    [Parameter]
+    public Guid? Id { get; set; }
+
+    private Project project = new Project();
+    private string errorMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id.HasValue)
+        {
+            var existing = await ProjectService.GetProjectByIdAsync(Id.Value);
+            if (existing != null)
+            {
+                project = existing;
+            }
+            else
+            {
+                NavigationManager.NavigateTo("/");
+            }
+        }
+    }
+
+    private async Task SaveProject()
+    {
+        if (string.IsNullOrWhiteSpace(project.Name))
+        {
+            errorMessage = "O nome não pode estar vazio.";
+            return;
+        }
+
+        if (Id.HasValue)
+        {
+            await ProjectService.UpdateProjectAsync(project);
+        }
+        else
+        {
+            await ProjectService.AddProjectAsync(project);
+        }
+
+        NavigationManager.NavigateTo("/");
+    }
+}

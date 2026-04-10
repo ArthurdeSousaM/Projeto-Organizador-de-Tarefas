@@ -1,0 +1,40 @@
+@using TaskManager.Models
+@using TaskManager.Components
+
+<div class="card task-card @(Task.Status == TaskManager.Models.TaskStatus.Done ? "task-done" : "")">
+    <input type="checkbox" style="width: 20px; height: 20px; margin-top: 5px; accent-color: var(--color-primary);" checked="@(Task.Status == TaskManager.Models.TaskStatus.Done)" @onchange="OnToggleDone" />
+    
+    <div class="task-content">
+        <div class="task-header">
+            <h4 class="task-title">@Task.Title</h4>
+            <div class="task-badges">
+                <PriorityBadge Priority="Task.Priority" />
+                <StatusBadge Status="Task.Status" />
+            </div>
+        </div>
+        
+        @if (!string.IsNullOrWhiteSpace(Task.Description))
+        {
+            <p class="task-desc">@Task.Description</p>
+        }
+
+        @if (Task.DueDate.HasValue)
+        {
+            <p class="task-date @((Task.DueDate.Value.Date < DateTime.Now.Date && Task.Status != TaskManager.Models.TaskStatus.Done) ? "overdue" : "")">
+                Prazo: @Task.DueDate.Value.ToString("dd/MM/yyyy")
+            </p>
+        }
+    </div>
+
+    <div class="actions" style="margin-top: 0; align-items: flex-start;">
+        <button class="btn btn-ghost" @onclick="OnEdit">Editar</button>
+        <button class="btn btn-danger" @onclick="OnDelete">Deletar</button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public TaskItem Task { get; set; } = default!;
+    [Parameter] public EventCallback OnEdit { get; set; }
+    [Parameter] public EventCallback OnDelete { get; set; }
+    [Parameter] public EventCallback OnToggleDone { get; set; }
+}

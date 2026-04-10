@@ -1,0 +1,26 @@
+@inherits LayoutComponentBase
+
+<div class="layout-wrapper">
+    <nav class="top-navbar">
+        <div class="nav-brand">TaskManager</div>
+        <div class="nav-links">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">Dashboard</NavLink>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <article class="content-container">
+            @Body
+        </article>
+    </main>
+</div>
+
+<style>
+    .layout-wrapper { display: flex; flex-direction: column; min-height: 100vh; }
+    .main-content { flex-grow: 1; padding: 2rem; max-width: 1000px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+    
+    .top-navbar { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background-color: var(--color-surface); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .nav-brand { font-size: 1.5rem; font-weight: bold; color: var(--color-primary); }
+    .nav-links a { color: var(--color-text); text-decoration: none; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 500; }
+    .nav-links a:hover { background-color: var(--color-surface-2); }
+</style>

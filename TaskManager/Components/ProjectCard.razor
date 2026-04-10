@@ -1,0 +1,111 @@
+@using TaskManager.Models
+@inject NavigationManager NavigationManager
+
+<div class="card project-card" style="border-left-color: @Project.Color; border-left-width: 6px; border-left-style: solid;">
+    <h3 class="project-title">@Project.Name</h3>
+    
+    @if (!string.IsNullOrWhiteSpace(Project.Description))
+    {
+        <p class="project-description">@Project.Description</p>
+    }
+
+    @if (Project.DueDate.HasValue)
+    {
+        <p class="project-date @(Project.DueDate.Value.Date < DateTime.Now.Date ? "overdue" : "")">
+            Prazo: @Project.DueDate.Value.ToString("dd/MM/yyyy")
+        </p>
+    }
+
+    <div class="progress-container">
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: @Math.Round(ProgressPercentage, 2).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%; background-color: @Project.Color"></div>
+        </div>
+        <p class="progress-text">@DoneTasks de @TotalTasks tarefas concluídas</p>
+    </div>
+
+    <div class="actions">
+        <button class="btn btn-primary" @onclick="OpenProject">Abrir</button>
+        <button class="btn btn-ghost" @onclick="OnEdit">Editar</button>
+        <button class="btn btn-danger" @onclick="OnDelete">Deletar</button>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public Project Project { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback OnDelete { get; set; }
+
+    [Parameter]
+    public EventCallback OnEdit { get; set; }
+
+    private int TotalTasks => Project?.Tasks?.Count ?? 0;
+    private int DoneTasks => Project?.Tasks?.Count(t => t.Status == TaskManager.Models.TaskStatus.Done) ?? 0;
+    
+    private double ProgressPercentage => TotalTasks == 0 ? 0 : (double)DoneTasks / TotalTasks * 100.0;
+
+    private void OpenProject()
+    {
+        NavigationManager.NavigateTo($"/projeto/{Project.Id}");
+    }
+}
+
+<style>
+    .project-card {
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        height: 100%;
+        box-sizing: border-box;
+    }
+    .project-title {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+    .project-description {
+        margin: 0;
+        color: var(--color-text-muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-line-break: auto;
+        text-overflow: ellipsis;
+        overflow: hidden;
+    }
+    .project-date {
+        margin: 0;
+        font-size: 0.875rem;
+        color: var(--color-text-muted);
+    }
+    .overdue {
+        color: var(--color-danger);
+    }
+    .progress-container {
+        margin-top: auto;
+        padding-top: 1rem;
+    }
+    .progress-bar {
+        background-color: var(--color-surface-2);
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+        width: 100%;
+    }
+    .progress-fill {
+        height: 100%;
+        transition: width 0.3s ease;
+    }
+    .progress-text {
+        font-size: 0.75rem;
+        color: var(--color-text-muted);
+        margin: 0;
+        margin-top: 4px;
+    }
+    .actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+</style>

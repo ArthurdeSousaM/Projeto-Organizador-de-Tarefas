@@ -1,0 +1,16 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Launch in Edge (Built-in)",
+            "type": "pwa-msedge",
+            "request": "launch",
+            "url": "http://localhost:5260",
+            "webRoot": "${workspaceFolder}/TaskManager/wwwroot",
+            "preLaunchTask": "run",
+            "presentation": {
+                "hidden": false
+            }
+        }
+    ]
+}
