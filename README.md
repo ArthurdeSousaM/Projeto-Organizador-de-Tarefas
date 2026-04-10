@@ -1,7 +1,7 @@
 # Task Manager (Projeto Organizador)
 
 ## 📌 O que é?
-O **Task Manager** é uma aplicação Single-Page Application (SPA) de gerenciamento de tarefas focada na produtividade. Ela permite aos usuários criar, organizar e acompanhar o progresso de tarefas num fluxo de trabalho visual e agradável, tudo diretamente do navegador e sem a necessidade de um servidor de banco de dados, utilizando os recursos nativos do usuário.
+O **Task Manager** é uma aplicação Single-Page Application (SPA) de gerenciamento de tarefas feito para teste utilizando SPEC-DRIVEN-DEVELOPMENT. Ela permite aos usuários criar, organizar e acompanhar o progresso de tarefas num fluxo de trabalho visual e agradável, tudo diretamente do navegador e sem a necessidade de um servidor de banco de dados, utilizando os recursos nativos do usuário.
 
 ## 🚀 Tecnologias e Ferramentas Usadas
 - **Framework:** Blazor WebAssembly (.NET 8)
